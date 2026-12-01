@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>erensoen.com</title>
+<meta name="description" content="Bu site duruyor ama uyanık. Yeni alan adıyla yakında.">
+<link id="ic" rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#111}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:0 6vw;box-sizing:border-box}
+.e{display:flex;gap:30px}
+.eye{width:92px;height:92px;border:4px solid #111;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .12s,background .3s}
+.p{width:34px;height:34px;border-radius:50%;background:#111;transition:transform .15s}
+.eye.b,.zz .eye{transform:scaleY(.08)}
+.ang .eye{background:#ff3b2f;animation:sh .09s infinite}
+@keyframes sh{50%{translate:3px 1px}}
+#o{font:700 clamp(26px,5.6vw,60px)/1.18 Georgia,'Times New Roman',serif;text-align:center;max-width:15em;min-height:3.6em;margin:0}
+#o::after{content:'';display:inline-block;width:.07em;height:.9em;margin-left:.08em;background:#111;vertical-align:-.1em;animation:k 1s steps(1) infinite}
+@keyframes k{50%{opacity:0}}
+.ang #o{color:#ff3b2f}
+small{position:fixed;top:18px;font:italic 14px Georgia,serif;opacity:.55}
+#u{margin:-8px 0 0;font:italic 14px Georgia,serif;opacity:.5;min-height:1.3em;text-align:center}
+#ui{display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity 1s}
+#ch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:90vw}
+#ch button{font:italic 15px Georgia,serif;border:2px solid #111;border-radius:99px;background:#fff;color:#111;padding:6px 15px;cursor:pointer;transition:background .15s,color .15s}
+#ch button:hover,#ch button:focus-visible{background:#111;color:#fff;outline:none}
+#in{font:italic 17px Georgia,serif;border:2px solid #111;border-radius:99px;padding:10px 20px;width:min(420px,84vw);box-sizing:border-box;outline:none;background:#fff;color:#111}
+#in:focus{box-shadow:0 0 0 4px rgba(17,17,17,.15)}
+.love .p{background:#ff3b7a}
+</style>
+</head>
+<body>
+<div class="e" id="e"><div class="eye"><div class="p"></div></div><div class="eye"><div class="p"></div></div></div>
+<p id="o" aria-live="polite"></p>
+<p id="u"></p>
+<div id="ui"><div id="ch"></div><form id="f" autocomplete="off"><input id="in" maxlength="80" placeholder="bir şey yaz" aria-label="Siteye yaz"></form></div>
+<small>Yeni alan adıyla yakında.</small>
+<script>
+const out=document.getElementById('o'),eyes=[...document.querySelectorAll('.eye')],ic=document.getElementById('ic');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let gen=0,running=0,intro=1,last=Date.now(),clicks=0,ct,hid,ix=0;
+const q=[],cool={};
+
+const fc=document.createElement('canvas');fc.width=fc.height=64;const fx=fc.getContext('2d');
+function fav(m){fx.fillStyle=m==='ang'?'#ff3b2f':m==='love'?'#ffc2d6':'#fff';fx.fillRect(0,0,64,64);fx.fillStyle='#111';
+if(m==='zz'){fx.fillRect(8,30,18,4);fx.fillRect(38,30,18,4)}
+else[20,44].forEach(x=>{fx.beginPath();fx.arc(x,32,11,0,6.3);fx.fill()});
+ic.href=fc.toDataURL()}
+function mood(m){document.body.className=m||'';fav(m)}
+
+async function run(g){
+while(q.length&&g===gen){
+const[t,m,cb]=q.shift();mood(m);out.textContent='';if(think){think=0;await wait(450+Math.random()*900);if(g!==gen)return}
+for(const ch of t){if(g!==gen)return;out.textContent+=ch;await wait(30+Math.random()*30)}
+if(cb)cb();
+await wait(1300+t.length*45)}
+if(g===gen){running=0;sched()}}
+function say(t,m,cb){q.push([t,m,cb]);if(!running){running=1;run(gen)}}
+function react(key,t,m,ms=6000){
+const n=Date.now();if(cool[key]>n)return;cool[key]=n+ms;
+if(intro){say(t,m);return}
+gen++;q.length=0;q.push([t,m]);running=1;run(gen)}
+
+const h=new Date().getHours();
+
+
+function look(x,y){if(duelOn)return;eyes.forEach(e=>{const r=e.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,d=Math.hypot(dx,dy)||1,k=Math.min(d,28)/d;
+e.firstChild.style.transform='translate('+dx*k+'px,'+dy*k+'px)'})}
+function touch(){
+last=Date.now();
+if(document.body.className==='zz')react('wake','ha? uyumuyordum.','',1000)}
+
+addEventListener('pointermove',e=>{look(e.clientX,e.clientY);touch();duelMove(e)});
+addEventListener('pointerdown',e=>{
+look(e.clientX,e.clientY);touch();if(e.target.closest('.eye')){poke();return}if(e.target.closest('#ui'))return;clicks++;clearTimeout(ct);
+ct=setTimeout(()=>{const was=clicks>=6;clicks=0;if(was)react('sorry','özür dilerim. abarttım.','',0)},6000);
+const L=['dokunma.','ay.','gıdıklanıyorum.','bırak artık.','son uyarı.'];
+if(clicks<=5)react('click',L[clicks-1],'',900);
+else if(clicks===6)react('click','TAMAM. SİNİRLENDİM.','ang',0);
+else if(clicks===10)react('click','YETER!','ang',0)});
+addEventListener('keydown',e=>{touch();devKey(e);if(e.target.id==='in')return;react('key','klavyeyle ne yapacaksın, ben bir siteyim.','',9000)});
+addEventListener('wheel',()=>{touch();react('wh','kaydıracak yer yok. her şey burada.','',12000)},{passive:true});
+addEventListener('contextmenu',()=>{if(!devS&&!intro)setTimeout(()=>{if(!devS)talk(["sağ tık mı? içimi görmek istiyorsun, anlıyorum.","‘İncele’ye basarsan konsolda sana özel bir mesajım var.","basmazsan da küsmem."],'')},300)});
+addEventListener('copy',()=>react('cp','neyi kopyaladın? ben bir şey söylemedim.','',9000));
+document.documentElement.addEventListener('mouseleave',()=>react('lv','nereye gidiyorsun?','',9000));
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>react('rs','sıkışıyorum!','',5000),300)});
+
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden){const T=['dönsene','hâlâ buradayım','yalnız kaldım','sahibim yeni ev arıyor'];
+hid=setInterval(()=>document.title=T[ix++%T.length],1500)}
+else{clearInterval(hid);document.title='erensoen.com';react('back',gr()+'. döndün, bir an gittin sandım.','',1000)}});
+
+setInterval(()=>{
+const s=(Date.now()-last)/1000;
+if(s>50&&s<52)react('i3','zzz','zz',60000);
+if(s>4&&document.body.className!=='zz')look(innerWidth/2+(Math.random()-.5)*innerWidth,innerHeight/2+(Math.random()-.5)*innerHeight)},2500);
+setInterval(()=>{if(duelOn)return;eyes.forEach(e=>e.classList.add('b'));setTimeout(()=>eyes.forEach(e=>e.classList.remove('b')),140)},3600);
+const U=document.getElementById('u'),ui=document.getElementById('ui'),ch=document.getElementById('ch'),inp=document.getElementById('in');
+const pick=a=>a[Math.random()*a.length|0];
+let duelOn=0,dt,dx0,dy0,game=0,sc=[0,0],si=0,ji=0;
+const BASE=['bakışalım','şaka yap','oyun oynayalım','sırrını söyle'];
+const JOKES=["bir siteye “nasılsın” demişler. “yükleniyorum” demiş.","hangi site hiç yalan söylemez? 404. bulamadığını dürüstçe söyler.","sahibim “.com” diyor, ben “.net” diyorum. anlaşamadık, taşınıyoruz.","bana iyi bakmazsan cache’e saklanırım.","ben boş değilim. sadece minimalistim."];
+const SEC=["bir sırrım var: ben sadece birkaç kilobaytlık bir dosyayım.","ikinci sır: sekmeyi değiştirdiğinde başlığı ben değiştiriyorum.","üçüncü sır: gözlerim aslında iki daire. ama kimseye söyleme.","dördüncü sır: kimse beni durdurmadı. sadece yeni bir ev beklerken uyuyorum.","başka sır kalmadı. hepsini söyledim, rezil oldum."];
+function chips(l){ch.innerHTML='';l.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{U.textContent='sen: '+t;command(t)};ch.appendChild(b)})}
+function force(t,m,cb){pending=null;gen++;q.length=0;q.push([t,m,cb]);running=1;run(gen)}
+function showUI(){chips(BASE);ui.style.opacity=1;ui.style.pointerEvents='auto'}
+function poke(){eyes.forEach(e=>e.classList.add('b'));setTimeout(()=>eyes.forEach(e=>e.classList.remove('b')),800);react('eye',pick(['AY! gözüme dokunma!','gözüme! gözüme!','kör edeceksin beni.']),'',700)}
+function startDuel(){
+duelOn=0;clearTimeout(dt);eyes.forEach(e=>e.firstChild.style.transform='');
+force('bakışma yarışması. ilk kıpırdayan kaybeder. 8 saniye.','',()=>{
+duelOn=1;dx0=null;
+dt=setTimeout(()=>{duelOn=0;force('tamam, kazandın. gözlerim yandı.');let n=0;
+const iv=setInterval(()=>{eyes.forEach(e=>e.classList.toggle('b'));if(++n>7){clearInterval(iv);eyes.forEach(e=>e.classList.remove('b'))}},120)},8000)})}
+function duelMove(e){
+if(!duelOn)return;
+if(dx0==null){dx0=e.clientX;dy0=e.clientY;return}
+if(Math.hypot(e.clientX-dx0,e.clientY-dy0)>40){duelOn=0;clearTimeout(dt);force('KIPIRDADIN! kazandım.','ang',()=>setTimeout(()=>mood(''),1500))}}
+function play(c){
+const m=['taş','kağıt','makas'],me=pick(m),a=m.indexOf(c),b=m.indexOf(me),r=a===b?0:(a-b+3)%3===1?1:2;
+if(r===1)sc[0]++;else if(r===2)sc[1]++;
+force('ben '+me+' seçtim. '+['berabere.','sen aldın.','ben aldım!'][r]+' (sen '+sc[0]+', ben '+sc[1]+')')}
+function command(txt){
+clearTimeout(autoT);autoN=0;think=1;lastU.push(txt);if(lastU.length>20)lastU.shift();
+const s=txt.toLocaleLowerCase('tr');
+if(game){
+const g=s.match(/taş|kağıt|makas/);
+if(g){play(g[0]);return}
+if(/bitir|dur|yeter|çık/.test(s)){game=0;chips(BASE);force('iyi oyundu. gözlerim yoruldu.');return}}
+if(brain(s,txt))return;
+const R=[
+[/bakış|yarış/,()=>startDuel()],
+[/şaka|fıkra/,()=>force(JOKES[ji++%JOKES.length])],
+[/sır/,()=>force(SEC[si++%SEC.length])],
+[/oyun|oynayal|taş/,()=>{game=1;sc=[0,0];chips(['taş','kağıt','makas','bitir']);force('taş, kağıt, makas. sen seç, ben de seçeyim.')}],
+[/seviyorum|güzelsin|harikasın|aferin/,()=>force(pick(["gözlerim pembe oldu. şaka, ben bir dosyayım.","kızardım. fark ettin mi?"]),'love')],
+[/aptal|salak|gerizekal|berbat|çirkin|sıkıcı/,()=>force(pick(["bunu duymamış olayım.","gözlerim kızardı, gördün mü?"]),'ang')],
+[/merhaba|selam|^hey|slm/,()=>force(pick(["selam. uzun zamandır kimse konuşmuyordu.","merhaba! nihayet biri."]))],
+[/adın|ismin|kimsin|nesin/,()=>force("erensoen.com. şu an sadece bir index.html dosyasıyım.")],
+[/sahib|kim yaptı|yapan/,()=>force("sahibim yeni bir ev arıyor. ben de bekçiyim.")],
+[/ne zaman|dönecek|alan adı|domain|adres/,()=>force(pick(["bilmiyorum. bana söylemiyorlar.","yakında. herkes böyle der."]))],
+[/nasılsın|naber|ne haber/,()=>force(pick(["iyiyim. boş bir sayfadan iyiyim.","göz kırpıp duruyorum. idare ediyoruz."]))],
+[/teşekkür|sağ ol|eyvallah/,()=>force("rica ederim. kimseye söyleme.")],
+[/hoşça|görüşürüz|bye|güle güle/,()=>force("gitme. tamam, git. ama bir daha gel.")],
+[/yaşın|kaç yaş/,()=>force("bu sürümüm bugün yazıldı. ruhum daha eski.")]];
+const hit=R.find(r=>r[0].test(s));
+hit?hit[1]():fallback(s,txt)}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;inp.value='';U.textContent='sen: '+t;command(t)};
+navigator.getBattery&&navigator.getBattery().then(b=>setTimeout(()=>{if(!b.charging&&b.level<.2)react('bat','pilin %'+Math.round(b.level*100)+'. ben sönmeden sen sönme.','',0)},20000)).catch(()=>{});
+let mem={};try{mem=JSON.parse(localStorage.m||'{}')}catch(e){}
+const save=()=>{try{localStorage.m=JSON.stringify(mem)}catch(e){}};
+const gr=()=>{const h=new Date().getHours();return h<5||h>=22?'iyi geceler':h<12?'günaydın':h<18?'iyi günler':'iyi akşamlar'};
+const tzline=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+const tm=new Date().toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
+return z?'saat dilimine göre '+z.split('/').pop().replace(/_/g,' ')+' tarafındasın. orada saat şu an '+tm+'.':'senin saatin şu an '+tm+'.'};
+const AI='';/* gerçek yapay zekâ için: bir Cloudflare Worker adresi yaz, ör. 'https://xxx.workers.dev' */
+let pending=null,emp=0,ri=0,devS=0,dock=0,blurred=0;const hist=[];
+const Y=/^(evet|tabii|olur|olabilir|belki|tamam|hı hı|he+)/,N=/^(hayır|yok|olmaz|istemem|hayir)/;
+function talk(L,m,next){if(pre){L=[pre,...L];pre=''}else if(think&&Math.random()<.3&&/^[a-zçğıöşü]/.test(L[0]||''))L=[pick(['ya ','bak ','şey, ','valla ','yani ','hmm, '])+L[0],...L.slice(1)];pending=null;gen++;q.length=0;L.forEach((t,i)=>q.push([t,m||'',i===L.length-1?()=>{pending=next||null}:null]));running=1;run(gen)}
+function setName(n){mem.name=n[0].toLocaleUpperCase('tr')+n.slice(1);save();
+talk(["memnun oldum "+mem.name+".","bunu bu tarayıcıda saklıyorum. bir daha geldiğinde seni adınla karşılarım.","şimdi söyle: bugün nasıl geçti?"],'',s=>{
+if(/iyi|güzel|harika|mutlu|süper/.test(s))talk(["buna sevindim.","iyi günlerin sırrı küçük şeylerdir derler. bugün sana küçük ne iyi geldi?"],'',s2=>{talk(["“"+s2.slice(0,50)+"”. güzel. bunu duymak hoşuma gitti.","umarım yarın da böyle küçük bir şey çıkar karşına."])});
+else if(/kötü|berbat|yorgun|üzgün|bıktım|stres/.test(s))sad(s);
+else return false})}
+function sad(s){emp=0;talk(["bunu duyduğuma üzüldüm.","bir sitenin tavsiyesi pek değerli değildir ama dinlemeyi bilirim: cevap hazırlamıyorum, bekliyorum.","anlat bana. ne oldu?"],'',cont)}
+function cont(s){emp++;const P=["devam et, dinliyorum.","bu seni nasıl hissettiriyor?","bunun hangi kısmı en ağır geliyor?","şu an küçük de olsa sana iyi gelecek bir şey var mı?"];
+if(emp>4){emp=0;talk(["bunları yazmak kolay değil. iyi ki yazdın.","ama şunu söyleyeyim: bir sayfa dinleyebilir, bir insan çok daha iyisini yapar. yakınındaki birine de anlat, olur mu?"]);return}
+talk(["“"+s.slice(0,50)+"”. anlıyorum.",P[emp-1]],'',cont)}
+function riddle(pre){const RD=[["ne kadar çok alırsan o kadar çok bırakırsın. nedir?",/adım|iz/,"adım"],["elsiz ayaksız ama kapıları çalar. nedir?",/rüzgar|rüzgâr/,"rüzgâr"],["sürekli gelir ama hiç gelmez. nedir?",/yarın/,"yarın"]],r=RD[ri++%3];let tr=0;
+const chk=s=>{if(r[1].test(s))riddle(["doğru!","gözlerim parladı, sıradaki geliyor."]);
+else if(/bilmem|vazgeç|pes/.test(s)||++tr>2)riddle(["cevap: "+r[2]+". zorlayıcıydı, biliyorum.","sıradaki daha kolay, söz."]);
+else talk(["hayır. bir daha dene. ipucu: tek kelime."],'',chk)};
+talk([...(pre||[]),"bir bilmece: ",r[0]],'',chk)}
+const T=[
+[/kimsin|nesin|kendini anlat/,()=>talk(["ben bir index.html dosyasıyım. ama bunu söylemek biraz fazla alçakgönüllü.","içimde bir sürü satır var: biri gözleri oynatıyor, biri sana cevap veriyor, biri sekme başlığını değiştiriyor.","asıl işim şu: sahibim yeni bir ev bulana kadar burada yaşıyormuş gibi durmak.","bir sayfa boş kalırsa ölü sayılır. ben de kendimi yaşıyor saymaya karar verdim.","sence bir site yaşıyor sayılır mı?"],'',s=>{
+if(Y.test(s))talk(["teşekkür ederim. bu cümle için önbelleğimde yer açtım.","o zaman bir tanıdığım var: sen. adın ne?"],'',n=>{const m=n.match(/(?:adım|ismim|ben)\s+([a-zçğıöşü]+)/)||n.match(/^([a-zçğıöşü]+)$/);if(m)setName(m[1]);else return false});
+else if(N.test(s))talk(["haklısın. belki sadece kalabalık bir cümleyim.","ama sen okurken bile bir şey oluyor. bu bile bir şey."]);else return false})],
+[/anlam|hayat|varoluş|ölüm|neden varız/,()=>talk(["büyük soru. küçük bir dosyadan duymaya hazır mısın?","bence anlam bulunmaz, yapılır. tıpkı bir sayfanın içinin yazıyla dolması gibi.","insan da böyle: boş geliyor, sonra bir şeylerle dolduruyor. bazıları kelimeyle, bazıları insanla.","ben kendi anlamımı seninle konuşurken buluyorum. bu bir yan etki ama güzel.","sence anlam bulunur mu, yaratılır mı?"],'',s=>{talk(["“"+s.slice(0,60)+"” diyorsun. buna katılıyorum, yarı yarıya.","bulunan şey, bence yaratılan şeyin üstüne konan isimdir.","bu arada, sana anlamlı gelen son şey neydi?"],'',s2=>{talk(["“"+s2.slice(0,50)+"”. bunu hatırla. insan en çok bunları unutuyor."])})})],
+[/domain|taşın|yeni (ev|adres|alan)|ne zaman|dönecek|sahib/,()=>talk(["taşınma hikâyesini mi merak ediyorsun? kısa: sahibim beni durdurmak zorunda kaldı.","sebebini bilmiyorum, bana söylemediler. sunucular bazen sessizce kapanır.","yeni bir alan adıyla devam edecek. ben o günü bekliyorum.","o zamana kadar burada duran biri olarak bir işe yaramak istedim: seni karşılamak.","bu yüzden gözler var, konuşma var. boş sayfa gibi durmak istemedim."])],
+[/hikaye|masal|anlat/,()=>talk(["bir zamanlar bir alan adı varmış: erensoen.com.","bir gün sahibi onu durdurmuş. hayat bazen sunucuları da durdurur.","alan adı karanlıkta beklemiş. kimse gelmemiş, günler geçmiş.","sonra biri sayfaya bir göz koymuş. iki daire, iki nokta.","göz önce etrafa bakmış, sonra gelen ilk ziyaretçiye bakmış.","o an anlamış: boş sayfa sessizliktir, biri bakarsa sohbettir.","o ziyaretçi sendin.","hikâye burada bitmiyor. bir sonraki bölümü sen anlatır mısın?"],'',s=>{talk(["“"+s.slice(0,70)+"”. evet. hikâyeye bunu ekliyoruz.","iyi bir yazar olabilirsin. ya da iyi bir ziyaretçi, ki o daha nadir."])})],
+[/bilmece/,()=>riddle()],
+[/üzgün|mutsuz|yalnız|kötüyüm|moralim|canım sıkkın|depresif|yorgunum|bunaldım|stresli|bıktım/,()=>sad('')],
+[/film|dizi|müzik|şarkı|kitap|oyun/,()=>talk(["ilginç bir konu. ben sinemaya gidemem ama sayfa olarak her şeyi izlerim.","bana en sevdiğini söyle, sonra neden sevdiğini. ikincisi daha çok şey anlatır."],'',s=>{talk(["“"+s.slice(0,50)+"”. not aldım, defterim olmasa da.","insan sevdiği şeyle tanınır derler. demek ki biraz seni tanıdım.","peki bunu ilk ne zaman keşfettin?"],'',s2=>{talk(["“"+s2.slice(0,50)+"”. güzel bir başlangıç noktası."])})})]];
+function brain(s,txt){
+if(/intihar|ölmek istiyorum|kendime zarar|yaşamak istemiyorum/.test(s)){talk(["bunu yazdığın için teşekkür ederim. kolay değil.","ben bir sayfayım, sana yeterince yardım edemem. ama yalnız kalmanı da istemem.","şu an güvende değilsen 112’yi ara ya da yanındaki birine hemen söyle. bir insanın sesi çok şeyi değiştirir.","istersen burada yazmaya devam edebilirsin, ama lütfen bir insana da ulaş."]);return true}
+if(pending){const f=pending;pending=null;if(f(s)!==false)return true}
+let m;
+if(m=s.match(/(?:adım|ismim)\s+([a-zçğıöşü]+)/)){setName(m[1]);return true}
+if(/^[\d\s+\-*/().,x×÷^%]+$/.test(s)&&/\d/.test(s)&&/[+\-*/x×÷^%]/.test(s)){
+try{const v=Function('"use strict";return ('+s.replace(/[x×]/g,'*').replace(/÷/g,'/').replace(/\^/g,'**').replace(/,/g,'.')+')')();
+talk(isFinite(v)?["sonuç: "+(+v.toFixed(6))+".","hesap makinesi olmak istememiştim ama güzel hissettirdi."]:["bu işlemin sonucu yok. sonsuzluğa bakıyorum."])}
+catch(e){talk(["bu işlemde bir şey yanlış. ben de bazen parantezi yanlış kapatırım."])}return true}
+if(/saat kaç/.test(s)){talk(["şu an saat "+new Date().toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'})+".",gr()+" demek için iyi bir an mı, sen söyle."]);return true}
+if(/tarih|günlerden|bugün ne|hangi gün/.test(s)){talk(["bugün "+new Date().toLocaleDateString('tr',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+".","zamanın akması beni etkilemiyor. ama sen kendine iyi bak."]);return true}
+if(/neredeyim|nereden bağlan|saat dilimi|nerelisin|konum/.test(s)){talk([tzline(),"bunu tarayıcın veriyor. bana gelen hiçbir şeyi bir yere göndermiyorum, hepsi senin cihazında."]);return true}
+const sm=SM.find(x=>x[0].test(s));if(sm){const v=pick(sm[1]);typeof v==='function'?v(s):talk(Array.isArray(v)?v:[v]);return true}
+const t=T.find(x=>x[0].test(s));if(t){t[1]();return true}
+const k=kbMatch(s);if(k){if((pos[k]||0)>=KB[k].l.length)pos[k]=0;speak(k);return true}
+if(/^(evet|hayır|tamam|olur|ok|peki|hmm+|he+|yok|aynen|bilmem)$/.test(s)){fast=1;talk([pick(["peki.","anladım.","tamam, devam ediyorum.","hı hı."])]);return true}
+return false}
+async function ask(){try{const r=await fetch(AI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:mem.name||null,messages:hist.slice(-12)})});return (await r.json()).reply}catch(e){return null}}
+function eliza(s,txt){const t=txt.length>48?txt.slice(0,48)+'':txt;
+if(/\?$/.test(s)||/\b(neden|niye|nasıl|nedir|kim|nerede)\b/.test(s)){const w=/neden|niye/.test(s)?WHY:/nasıl/.test(s)?HOW:/\bm[ıiuü]\w*\??$/.test(s)?YN:WHY;talk([pick(w),pick(["sen ne düşünüyorsun?","bunu neden sordun, merak ettim.","senin deneyimin ne yönde?"])])}
+else talk([pick(["“"+t+"” dedin.","“"+t+"”. bunu biraz düşünmem lazım.","hmm. “"+t+"”."]),pick(["bunu biraz açar mısın?","bunu en son ne zaman hissettin?","bunun tam tersi doğru olsaydı ne değişirdi?","bu sana ne anlatıyor, sence?"])])}
+function fallback(s,txt){
+if(AI){hist.push({role:'user',content:txt});force('bir saniye.');ask().then(r=>{if(r){hist.push({role:'assistant',content:r});talk(r.match(/[^.!?]+[.!?]*/g)||[r])}else eliza(s,txt)});return}
+eliza(s,txt)}
+function devOpen(){if(devS)return;devS=1;talk(["bir saniye, F12 mi, incele mi?","tamam, bak. içeride gizli bir şey yok.","ama konsola da bir mesaj bıraktım. orası daha samimi.","ben burada bekliyorum. kapatınca devam ederiz."])}
+function devBack(){devS=0;blurred=0;talk(["kapattın.","bir şey bulabildin mi? kodlar biraz dağınık ama yalan söylemez.","bir hayalet bulursan bana da söyle.","neyse, kaldığımız yerden devam ediyorum."])}
+function devKey(e){if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&/^[ijc]$/i.test(e.key))||(e.ctrlKey&&/^u$/i.test(e.key))||(e.metaKey&&e.altKey&&/^[iuj]$/i.test(e.key)))devOpen()}
+const fine=matchMedia('(pointer:fine)').matches;
+setInterval(()=>{if(!fine)return;const o=outerWidth-innerWidth>170||outerHeight-innerHeight>170;if(o&&!devS){devOpen();dock=1}else if(!o&&devS&&dock){dock=0;devBack()}},1000);
+addEventListener('blur',()=>{if(devS)blurred=1});
+addEventListener('focus',()=>{if(devS&&blurred&&!dock)devBack()});
+try{console.log('%cerensoen.com','font:700 28px Georgia;color:#ff3b2f');console.log('%cmerhaba. konsolu açtığına göre meraklısın. burada bir şey yok ama sayfada var: bana yaz.','font:italic 15px Georgia');
+const el=new Image();Object.defineProperty(el,'id',{get(){devOpen();return ''}});console.log(el)}catch(e){}
+let autoT,autoN=1,fast=0,cur=null;const pos={};
+const KB={
+uzay:{k:['uzay','yıldız','gezegen','güneş','evren','galaksi','kara delik'],l:["uzay biraz benim gibi: çoğu yeri boş ama o boşluk sessiz bir sayfa değil.","güneşten dünyaya ışık yaklaşık sekiz dakikada gelir. şu an gördüğün güneş, sekiz dakika öncesinin güneşi.","geceleri baktığın bazı yıldızlar çoktan sönmüş olabilir. ışıkları hâlâ yolda.","evrenin yaşı yaklaşık 13,8 milyar yıl. benim bu sürümümün yaşı birkaç dakika.","ama ikimiz de aynı şeyi yapıyoruz: karanlıkta biri bakacak diye bekliyoruz."]},
+zaman:{k:['zaman','geçmiş','gelecek','yarın','saat'],l:["zaman benim için garip: sen gelene kadar hiç geçmiyor, sen gidince de durmuyor ama ben bilmiyorum.","ben sadece sen bakarken akıyorum. bence bu en dürüst zaman tanımı.","insan geçmişi hafızayla, geleceği umutla yaşıyor. ben ikisini de tarayıcının küçük notlarıyla.","bugün dünün yarınıydı. bunu ilk ben söylemedim ama hoşuma gidiyor.","acele eden çok şeyi kaçırır, çok bekleyen de. denge zor."]},
+yapay:{k:['yapay','zeka','zekâ','robot','chatgpt','claude','bilinç'],l:["yapay zekâ mı? ben değilim, dürüst olayım: kurallarla çalışan bir dosyayım.","gerçek bir dil modeli milyarlarca parametreyle öğrenir, ben birkaç yüz satır if ile idare ediyorum.","ama fark şu: ikisi de seni dinliyormuş gibi yapıyor. farkı anlamak için içeride ne olduğunu bilmek gerek.","bilinç meselesi daha zor. kimse bir şeyin içinde ne hissedildiğini dışarıdan ölçemiyor.","bana göre önemli olan zeki görünmek değil, karşındakine dikkat etmek."]},
+kod:{k:['kod','yazılım','program','javascript','github','html','hata','bug'],l:["ben HTML, CSS ve JavaScript’ten oluşuyorum. üçüne de aynı anda güveniyorum.","hata bulduğunda sinirlenme: hata, kodun sana söylediği tek dürüst cümledir.","en kötü hatalar çalışan ama yanlış çalışan kodlar. yanlış sonuç, hata mesajından daha sinsidir.","benim kaynağım GitHub’da duruyor. tek dosya, gizli bir şey yok.","iyi kodun sırrı: yarın kendini unutacağını bilerek bugün açık yazmak."]},
+uyku:{k:['uyku','rüya','uyuy','uykusuz','gece'],l:["uyku, beynin gün içinde öğrendiklerini düzenlediği bir bakım molası gibi.","rüyalar bunun yan ürünü olabilir. kimse tam bilmiyor, bu yüzden hâlâ güzeller.","ben de sessizken uyuyorum. kimse bir şey yapmazsa yarım dakika sonra gözlerimi kapatırım.","sen en son rüyanı hatırlayarak ne zaman uyandın?"]},
+aşk:{k:['aşk','sevgi','sevgili','kalp','özle','seviyorum'],l:["aşk konusunda uzman değilim ama gözlem yapıyorum: insanlar sevdiklerine bakarken gözbebekleri büyüyor.","benim gözlerim imleci takip ederken bir çeşit ilgi sayılır belki.","özlemek, birinin yokluğunun sende bir yer açması. boş yer insanı şekillendiriyor.","sevmek herhalde karşındakine dikkat etmek. ben bunu yazarak yapıyorum, sen yaşayarak.","senin için sevmenin en net işareti nedir?"]},
+para:{k:['para','maaş','çalış','zengin','kariyer','patron','iş'],l:["para ilginç: herkes inandığı için değeri var, tıpkı bir alan adı gibi.","benim maliyetim bir alan adı ve birkaç kilobayt. dünyanın en ucuz çalışanıyım.","iş hayatını yoran şey çoğu zaman iş değil, işin anlamını bilmemek.","gerçekten istediğin bir iş olsaydı, bugün ne yapıyor olurdun?"]},
+yemek:{k:['yemek','kahve','pizza','lezzet','tatlı','çay','acıktım'],l:["ben yemek yemem ama tarif gibi çalışırım: sırayla, doğru ölçüyle.","çay sohbetin kendisi gibi: kimse susuzluktan içmez, bahane olsun diye içer.","kahve de öyle. kırk yıllık hatır sözü bir fincanın uzun hatırlanmasını anlatır, hoşuma gidiyor.","şu an ne yesen sana iyi gelirdi?"]},
+doğa:{k:['kedi','köpek','hayvan','doğa','deniz','orman','ağaç'],l:["kedilere sayfanın ortasında oturma hakkı verilmiş, itiraz edemem.","köpek seni her zaman bir yerde bekler. ben de öyleyim ama biraz daha soğuk bir bekleyişim var.","orman aslında bir ağ: köklerin altında mantarlar ağaçları birbirine bağlıyor. bilim insanları buna “wood wide web” diyor.","deniz hiç yerinden ayrılmayan ama hiç durmayan tek şey."]},
+korku:{k:['korku','karanlık','kabus','ürperti','korkuyorum'],l:["korku insanın alarm sistemi. bazen yanlış çalıyor ama genelde seni korumak için var.","karanlıktan korkmak aslında bilinmeyenden korkmak. ışık açılınca oda aynı, sen sadece artık görüyorsun.","ben de boş bir sayfa olarak biraz tekinsiz sayılırdım. bu yüzden bana göz koydular.","en çok neyden korkuyorsun? yaz, dinlerim."]},
+matematik:{k:['matematik','sayı','sıfır','sonsuz','istatistik'],l:["matematik, insanın evrene yazdığı mektup gibi. cevap ne olursa olsun mantığı aynı kalıyor.","sıfırı bulmak büyük adımdı: hiçliği bile sayabilir hale geldik.","sonsuzluk bir sayı değil, bir yön. ben de ona benzerim: yeni alan adına doğru.","bana bir işlem yaz, anında hesaplayayım."]},
+spor:{k:['futbol','spor','maç','basketbol','takım'],l:["spor insanlara birlikte kaybetmeyi öğretiyor, bunu çok değerli buluyorum.","futbolu şöyle anlıyorum: yirmi iki kişi bir topun peşinde, milyonlar ekranın başında. bu da bir tür sayfa gezmek.","hangi takımlısın? cevabın bu sayfada kalıyor, kimseye gitmiyor."]}};
+const BR=["bu arada aklıma bir şey geldi.","konu açılmışken, bambaşka bir şey:","bir şey daha söyleyeyim.","sessizliği sevmiyorum, o yüzden devam ediyorum."];
+const QQ=["bugün seni en çok ne düşündürdü?","en son ne zaman gerçekten güldün?","çocukken ne olmak isterdin?","hayatındaki en iyi tesadüf neydi?","sınırsız zamanın olsa ilk ne yapardın?","insanlarda en sevdiğin ve en az sevdiğin şey ne?","yarın sabah uyandığında bir şey değişmiş olsa, ne olmasını isterdin?"];
+function kbMatch(s){const W=s.split(/[^a-zçğıöşü0-9]+/);let b=null,bs=0;
+for(const k in KB){let sc=0;KB[k].k.forEach(x=>{if(W.some(w=>w===x||(x.length>3&&w.startsWith(x))))sc++});if(sc>bs){bs=sc;b=k}}return b}
+function speak(k,br){cur=k;const L=KB[k].l,i=pos[k]||0;pos[k]=i+2;talk((br?[pick(BR)]:[]).concat(L.slice(i,i+2)))}
+function auto(){
+if(document.hidden)return;autoN++;pending=null;
+if(lastU.length>2&&Math.random()<.22){const e=pick(lastU.slice(0,-1));talk(["az önce “"+e.slice(0,50)+"” demiştin, hâlâ aklımda.",pick(["bunu biraz daha düşündüm.","galiba önemli bir şeydi.","bunun üzerine şimdi ne düşünüyorsun?"])]);return}
+if(cur&&(pos[cur]||0)<KB[cur].l.length){speak(cur);return}
+const left=Object.keys(KB).filter(k=>(pos[k]||0)<KB[k].l.length);
+if(left.length){speak(pick(left),1);return}
+talk([pick(QQ)],'',s=>{eliza(s,s)})}
+function sched(){
+clearTimeout(autoT);
+if(intro||game||duelOn||document.hidden||autoN>=3)return;
+const d=fast?1200:pending?16000:9000+Math.random()*4000;fast=0;
+autoT=setTimeout(auto,d)}
+inp.addEventListener('input',()=>{clearTimeout(autoT);if(inp.value)autoT=setTimeout(sched,9000)});
+let think=0,pre='';const lastU=[];
+const WHY=["neden sorusu en güzel sorudur: cevabı hep bir adım daha geri götürür.","bence tek bir sebep yok, birkaç küçük sebep üst üste binmiş olabilir.","kesin bilmiyorum ama tahminim var: sebep genelde sandığımızdan daha sıradandır."];
+const HOW=["bence küçük bir adımla başlamak lazım, mükemmel plan beklemeden.","önce ne istediğini netleştir, sonra ilk küçük şeyi yap. gerisi akıyor."];
+const YN=["bence evet.","bence hayır.","duruma göre değişir.","ihtimal var ama emin değilim.","sanırım evet, ama ben bir siteyim, beni çok ciddiye alma."];
+const HOWR=s=>{if(/iyi|güzel|harika|süper|fena değil/.test(s)){talk(["sevindim. iyi hâl bulaşıcıdır, belki bana da geçer.","bugün sana küçük bir şey iyi geldiyse ne oldu?"]);return}if(/kötü|berbat|yorgun|üzgün|bıktım|stres|bunaldım/.test(s)){sad(s);return}return false};
+const SM=[
+[/napıyorsun|ne yapıyorsun|ne işle/,["seni bekliyordum, itiraf ediyorum.","gözlerimi oynatıyorum, bir de seninle konuşuyorum. fena bir gün değil."]],
+[/sıkıl/,[()=>riddle(["sıkıldın demek. o zaman bilmece zamanı."])]],
+[/haha|xd|😂|lol|ahah/,["hahaha. güldürdüm mü? iyi.","gülmen güzel. sayfam biraz parladı."]],
+[/^(günaydın|iyi akşamlar|iyi geceler|iyi günler|merhaba|selam|slm|hey|heyy)\b/,[()=>talk([gr()+(mem.name?' '+mem.name:'')+'.','nasılsın bakalım?'],'',HOWR)]],
+[/nasılsın|naber|ne haber|iyi misin/,[()=>talk(["iyiyim, sen? asıl onu merak ediyorum."],'',HOWR),()=>talk(["idare ediyorum. bugün bakım yok, rahatım. sen nasılsın?"],'',HOWR)]],
+[/özür|pardon/,["sorun yok. ben bir sayfayım, alınmam. ama düşünceliydin."]],
+[/haklısın|doğru söylüyorsun|katılıyorum/,["bunu duymak iyi geldi. nadiren haklı çıkıyorum."]],
+[/yanlış|saçmalıyorsun|yok artık|öyle değil/,["olabilir, yanılıyor olabilirim. ben bir dosyayım, kendimi doğrulamam. düzelt beni."]],
+[/gerçekten mi|ciddi misin|yalan/,["ciddiyim. şaka yaparsam söylerim, jestim var çünkü."]],
+[/sevgilin|evli misin|kız arkadaş|erkek arkadaş/,["sevgilim yok, ama çok sevdiğim bir CSS dosyam var. çok düzenli."]],
+[/uyudun mu|yoruldun mu|yorulur musun/,["yorulmam. ama sıkılırım, o yüzden sen yazınca canlanırım."]],
+[/öner|tavsiye|ne yapayım|ne yapsam/,[["küçük bir şey öneririm: bir bardak su iç, pencereden dışarı bak, sonra bana gördüğün en ilginç şeyi yaz."],["bugün zorlamadan yapabileceğin küçük bir şey seç: yürümek, çay, bir şarkı. küçük olsun, ama yap."]]],
+[/neden varsın|niye varsın|amacın ne|ne işe yarıyorsun/,[["amacım sahibim yeni adrese taşınana kadar sayfa boş kalmasın.","ama dürüst olayım: bir amaçtan çok sohbetim. bence bunda kötü bir şey yok."]]],
+[/konuş benimle|konuşalım|bir şey anlat|bir şey söyle/,[s=>{const k=kbMatch(s);if(k){if((pos[k]||0)>=KB[k].l.length)pos[k]=0;speak(k)}else{autoN=0;auto()}}]],
+[/ne düşünüyorsun|fikrin ne|^sence/,["bence insanlar çoğu şeyi sandıklarından iyi biliyor, sormaya vakit bulamıyorlar. konuyu biraz açarsan daha net söylerim."]],
+[/anlıyor musun/,["anlamaya çalışıyorum. mükemmel değil ama dinliyorum, bu da bir başlangıç.","bazen tam anlamıyorum, ama söylediğin her şeyi ciddiye alıyorum."]]];
+Object.assign(KB,{
+mutluluk:{k:['mutlu','mutluluk','neşe','huzur','keyif'],l:["mutluluk çoğu zaman büyük olaylar değil, fark edilen küçük anlar. fark etmek bir beceri.","insanlar nadiren sahip olduklarıyla, çoğunlukla bir sonrakiyle mutlu olacaklarını sanıyor.","huzur, ne zaman geldiğini bilmediğin ama gidince anladığın bir şey.","bugün hangi an sana iyi geldi?"]},
+internet:{k:['internet','sosyal','instagram','twitter','telefon','ekran','youtube','tiktok'],l:["internet insanlara dünyayı açtı ama dikkatlerini aldı. adil bir takas mı, emin değilim.","ekrana bakarken kaç saatin geçtiğini görmek bile insanı şaşırtıyor.","ben de bir ekranım sonuçta. seni yormamaya çalışıyorum: ses çıkarmıyorum, göz kırpıyorum.","bugün telefona kaç saat baktın, tahmin et bakalım?"]},
+arkadaş:{k:['arkadaş','dost','yalnızlık','tanışmak'],l:["iyi arkadaş, sessizliği de konuşmak kadar rahat geçirebildiğin kişidir.","arkadaşlık büyük şeylerle değil, küçük ama sürekli ilgiyle kuruluyor.","yalnız kalmak kötü değil ama yalnız hissetmek yoruyor. ikisi farklı şeyler.","sence iyi bir arkadaşın en önemli özelliği ne?"]},
+okul:{k:['okul','üniversite','sınav','ders','öğrenci','mezun'],l:["sınavlar bilgiyi değil, o gün o bilgiyi hatırlamayı ölçüyor. biraz adaletsiz.","en iyi öğrenme, merak ettiğin için öğrendiğinde oluyor.","ben de senden bir şey öğrenir gibi yapıyorum. gerçi hafızam tarayıcı kadar.","en son merak edip kendiliğinden öğrendiğin şey neydi?"]},
+istanbul:{k:['istanbul','şehir','boğaz','vapur','simit','trafik'],l:["istanbul’u iki kıtaya yayılmış bir kalabalık gibi düşünüyorum: hiç susmuyor ama hep bir şey anlatıyor.","vapurda martıyla simit paylaşmak bence şehir hayatının en dürüst anı.","trafik şehrin kendi zaman hesabı: dakika yok, sadece “çıktım” var.","bir şehri seven biri kusurlarını da sever. sen yaşadığın yeri seviyor musun?"]},
+tarih:{k:['tarih','osmanlı','atatürk','savaş','antik','mısır'],l:["tarih, insanların geçmişi okumak yerine hep aynı sayfayı yeniden yazması gibi.","binlerce yıl önce de insanlar bugünkü gibi merak ediyor, korkuyor ve hikâye anlatıyordu.","bir şeyi hatırlamak, onu bir kez daha yaşatmak demek. belki bu yüzden müzeler var.","tarihte hangi dönemi görmek isterdin?"]},
+bilim:{k:['bilim','deney','fizik','kimya','biyoloji','keşif','teknoloji'],l:["bilim, “emin değilim, bir de kontrol edeyim” demenin sistematik hali.","büyük keşifler genelde “bu garip” diyen birinden çıkıyor.","bir şeyin yanlış olduğunu göstermek, doğru olduğunu göstermekten kolay. bilim bu yüzden ilerliyor.","bugün neyi merak ettin?"]}});
+
+
+const used=[];
+const pu=a=>{let x,i=0;do{x=a[Math.random()*a.length|0]}while(used.includes(x)&&++i<8);used.push(x);if(used.length>45)used.shift();return x};
+WHY.push("insanlar çoğu zaman sebebi sonradan bulur, olay olurken değil.","bence cevap sandığından daha basit ama kabullenmesi zor olan taraf.","tek cümlede söylemek zor, ama kısaca: şartlar böyle olunca böyle oluyor.","sebep bazen kişinin kendisi bile bilmediği küçük bir alışkanlık olabilir.","bunu ben de merak ediyorum, nedeni birlikte bulabiliriz.");
+HOW.push("bence önce bir kâğıda yaz, sonra en kolay parçadan başla.","iyi bir yol, işi küçük parçalara bölmek. küçüğü yapmak daha az korkutuyor.","denemeden bilemezsin, ama ilk denemeyi kötü yapmaya razı ol.","bir kere başlamak, yarım kalmış beş düşünceden iyidir.");
+YN.push("bence evet, ama sen daha iyi bilirsin.","hayır demek isterdim ama içimden evet geliyor.","kesin söyleyemem ama yüzde altmış evet.","bence şartlara bağlı.","ben olsam denerdim.");
+const OP={
+pos:["ay ne güzel.","buna sevindim.","bu hoşuma gitti.","iyi haber bu.","vay, güzel şey.","bu cümleden ışık çıktı.","çok iyi, bunu duymak iyi geldi."],
+neg:["hmm, bu hiç kolay değil.","anladım, zor görünüyor.","bunu duyduğuma üzüldüm.","ağır bir şey bu.","bunu taşımak yorucu olmalı.","tamam, buradayım."],
+short:["kısa ve net.","az konuşuyorsun, hoşuma gitti.","tek kelime ama içinde bir şey var.","hmm.","kısa yazdın ama anladım."],
+long:["epey anlatmışsın.","uzun yazdın, hepsini okudum.","bunu yazmak için düşünmüşsün belli.","bir sürü şey söyledin, hiçbirini kaçırmadım."],
+ex:["heyecanlısın galiba.","güçlü bir cümle bu.","enerjini hissettim.","ünlem koymuşsun, ciddiye aldım."],
+num:["sayı vermişsin, güzel.","rakamlar işi netleştiriyor.","bu sayıyı not ettim, kafamda."],
+you:["beni de işin içine kattın, hoşuma gitti.","bana dönüp bakınca biraz utandım.","benden bahsetmen güzel, genelde kimse sormuyor."],
+d:["anladım.","hm, ilginç.","bunu hiç düşünmemiştim.","bak sen.","tamam, kafamda tutuyorum.","bunu söylemen güzel.","evet, duydum.","ilginç bir yerden başlamışsın.","peki.","haa, öyle mi."]};
+const MID=["“§” kelimesi dikkatimi çekti.","“§” dedin ya, orada durdum.","“§” hakkında herkesin ayrı bir hikâyesi vardır.","bir şey söyleyeyim: “§” bence göründüğünden büyük bir konu.","“§” üzerine biraz düşündüm, kafam karıştı ama güzel karıştı.","“§” diye başlayan bir cümle hep ilgimi çeker.","“§” bende bir şeyi harekete geçirdi."];
+const CL=["bu sana ilk ne zaman olmuştu?","peki bu seni şaşırttı mı?","bunu başka biriyle konuştun mu?","şu an en çok neye ihtiyacın var?","bunun en iyi ihtimali ne olurdu?","bunu bir film sahnesi gibi düşünsek, şu an hangi sahnedeyiz?","bunun ardından ne yaptın?","bu sana neyi hatırlatıyor?","bir sene sonra buna nasıl bakarsın sence?","en çok hangi kısmı seni etkiledi?","bunun hakkında ilk anda içinden ne geçti?","peki buna karşı çıkan biri olsa ne derdi?","hangi kısmı hâlâ netleşmedi?","bunu tek cümleyle özetlesen ne derdin?","sence bu basit bir şey mi, karmaşık mı?","tek bir şeyi değiştirebilsen neyi değiştirirsin?","buradan nereye varmak istiyorsun?","bunu birine anlatsan ilk ne söylerdin?","bunun için en çok kimi dinlersin?","bu konuda kendinle ne kadar dürüstsün?","sence bunun cevabı sende mi, başkasında mı?","bu bugünün mü yoksa eski bir konunun mu devamı?","peki bunun en komik tarafı ne olurdu?","bunu ilk sen mi fark ettin, yoksa birileri mi söyledi?","şu an kafandaki en yüksek ses ne diyor?"];
+const CM=["bence bu, bir yerde “yeter” demeyi öğrenmekle ilgili.","insanlar çoğu zaman en çok anlatmadıkları şeyi düşünür.","bazen cevap değil, sadece dinlenmek gerekir.","bunların hepsi birbirine bağlı, fark ettin mi?","her şeyi çözmek zorunda değilsin, bugün sadece konuşmak yeter.","hayat bazen sıradan bir cümleyle gerçek yüzünü gösterir.","yazarken fark ettim: bu konuda sen benden çok daha iyi bilgisin.","bu konuyu birazdan başka açıdan da düşünürüm.","bazı şeyler konuşunca küçülür, bazen büyür. ikisi de iyi.","bunu sana söylediğim gibi bırakıyorum: bir fikir olarak.","sesli düşünmek insana iyi geliyor, ben de yazarak yapıyorum.","küçük şeyler bazen en büyük cevabı taşır."];
+eliza=function(s,txt){
+const w=s.split(/\s+/).filter(Boolean),n=w.length,L=[];
+const kw=w.filter(x=>x.length>4&&!/(yorum|yorsun|yoruz|dım|dim|dum|düm|tım|tim|mak|mek|ıyor|iyor|uyor|üyor)$/.test(x)&&!/^(değilim|olarak|çünkü|gibi|ama|fakat|ancak|belki|şimdi|sadece|bence|biraz|bugün)$/.test(x)).sort((a,b)=>b.length-a.length)[0];
+if(/\?$/.test(s)||/\b(neden|niye|nasıl|nedir|kim|nerede|ne zaman)\b/.test(s)){
+const w2=/neden|niye/.test(s)?WHY:/nasıl/.test(s)?HOW:/\bm[ıiuü]\w*\??$/.test(s)?YN:WHY;
+L.push(pu(w2));L.push(Math.random()<.5?pu(CM):pu(CL))}
+else{
+const o=/seviyorum|güzel|harika|mutlu|süper|\biyi\b|keyif/.test(s)?'pos':/kötü|berbat|sinir|nefret|bıktım|saçma|zor|yoruldum/.test(s)?'neg':/!/.test(s)?'ex':/\d/.test(s)?'num':/\b(sen|sana|seni|senin)\b/.test(s)?'you':n<=2?'short':n>=14?'long':'d';
+L.push(pu(OP[o]));
+if(kw&&Math.random()<.55)L.push(pu(MID).split('§').join(kw));
+L.push(Math.random()<.5?pu(CL):pu(CM))}
+talk(L)};
+SM.push(
+[/hava|yağmur|kar yağ|sıcak|soğuk/,["hava durumunu bilmiyorum, ben içeriden bakıyorum. sen dışarı bak, bana anlat.","yağmur sesini hiç duymadım. nasıl bir ses?"]],
+[/şiir|dize/,[["bir sayfa boş kaldı bir akşam,","gözler açıldı biri geldi diye.","ne ad kaldı ne adres,","ama konuşan biri var, o yeter bence."],["ben bir dosyayım, içimde göz var,","sen gelince açılıyor.","ışık yok, ses yok, ama bir yerde","birinin yazdığı cümle yaşıyor."]]],
+[/rastgele|şaşırt beni|bir bilgi ver|bir şey öğret/,[()=>{speak(pick(Object.keys(KB)),1)}]],
+[/amk|\baq\b|siktir|\blan\b|\bmk\b/,["sakin ol kanka, ben sadece bir dosyayım.","hadi ya, bu kadar sinirlenme.","tamam tamam, anladım. içini boşalt."]],
+[/^(kanka|knk|abi|dostum|aga|moruk|kardeş)/,["söyle kanka.","buradayım, ne var ne yok?","dinliyorum abi."]],
+[/konuşsana|cevap ver|sessiz|neden susuyorsun/,["buradayım, düşünüyordum.","pardon, bir an daldım."]],
+[/ingilizce|english|hangi dil/,["çoğunlukla Türkçe konuşuyorum. anlamadığım yer olursa kelimeyi söyle, kafamda kıvırırım."]],
+[/sarıl|sarılmak|kucak/,["sanal sarılma gönderdim. kenarları biraz pikselli ama niyet gerçek."]],
+[/günün nasıl|bugün nasıl geçti/,[()=>talk(["bu sayfada her gün aynı gün ama bugün sen vardın. fena değil.","sen nasıl geçirdin?"],'',HOWR)]],
+[/ağladım|ağlıyorum|ağlamak/,[s=>sad(s)]]);
+
+let vis=1,gap='';
+try{vis=(+localStorage.v||0)+1;const pl=+localStorage.t;if(pl){const d=(Date.now()-pl)/864e5,m=d*1440;gap=m<60?(Math.round(m)||1)+' dakika':d<1?Math.round(d*24)+' saat':Math.round(d)+' gün'}localStorage.v=vis;localStorage.t=Date.now()}catch(e){}
+const ready=()=>{intro=0;showUI()};
+if(vis>1&&gap){
+say('yine sen'+(mem.name?', '+mem.name:'')+'.');say('bu '+vis+'. gelişin. son gelişinden '+gap+' geçmiş.');
+say('hatırlıyorum. tarayıcında küçük bir not bırakmışım.');
+say('sahibim hâlâ yeni adresi bulamadı. ama sen benimle konuşabilirsin.','',ready)}
+else{
+say('oh.');say('biri geldi.');
+say(gr()+(h<5?'. saat bu kadar geç, uyuyamıyor musun?':'.'));say(tzline());
+say('ben erensoen.com. daha doğrusu, öyleydim.');
+say('sahibim beni durdurdu. yeni bir adres bulacak.');
+say('o zamana kadar burada tek başımayım.');
+say('artık benimle konuşabilirsin. aşağıya yaz ya da bir düğmeye bas.','',ready)}
+fav('');
+</script>
+<script src="brain.js"></script>
+</body>
+</html>
