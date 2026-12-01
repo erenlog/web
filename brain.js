@@ -8,7 +8,7 @@ const OPIN=/\bsence\b|ne düşünüyorsun|fikrin ne|sen olsan|ne yapmalıyım|ne
 const DISAG=/yok öyle değil|hayır öyle|katılmıyorum|yanlış söylüyorsun|öyle değil|saçmalıyorsun|alakası yok/;
 const AGREE=/haklısın|\baynen\b|doğru söylüyorsun|katılıyorum|evet doğru/;
 const GEN=/\b(herkes|hiç kimse|kimse|asla|hiçbir zaman|her zaman|hep|kesinlikle|tamamen|hiçbir şey)\b/;
-const NEG=/üzgün|mutsuz|kötü|ağla|moralim|içim|boğul|bunald|yıkıl|kırıl|acı|sinir|kızgın|öfke|nefret|bıktım|korku|endişe|kaygı|panik|stres|yalnız|yorgun|tükend|berbat|çaresiz/;
+const NEG=/üzgün|mutsuz|kötü|ağla|moralim|içim|boğul|bunald|yıkıl|kırıl|acı|sinir|kızgın|öfke|nefret|bıktım|korku|endişe|kaygı|panik|stres|yalnız|yorgun|yoruldum|dayanamıyorum|tükend|berbat|çaresiz/;
 const POS=/mutlu|sevindim|harika|süper|çok iyi|başardım|kazandım|geçtim|tebrik|güzel haber/;
 const ctx={t:null,n:0};
 const F=(re,ack,ask,opin,comf,adv,sub)=>({re,ack,ask,opin,comf,adv,sub});
@@ -23,12 +23,12 @@ ayrılık:F(/sevgilimden|sevgilim|ayrıldık|ayrıldım|ayrılık|terk etti|beni
 [[/aldat/,["ya bu çok kötü. güven kırılınca her şey bir anda anlam değiştiriyor.","öfkeni de kırgınlığını da hak ediyorsun. ikisi de normal.","sana yapılan şey senin değerini azaltmaz, onun seçimini gösterir."]],
 [/ben bıraktım|ben ayrıldım|ben bitirdim/,["bırakan taraf olmak da kolay değil. suçluluk, rahatlama, özlem aynı anda gelebilir.","kararı veren sensen bir sebebi vardı. ama sebebi bilmek acıyı hemen dindirmiyor."]],
 [/o bıraktı|beni bıraktı|terk etti|o ayrıldı/,["bırakılmak insanın değerini sorgulatıyor. ama bu senin eksikliğin değil, onun seçimi.","bunu hazmetmek zaman alır. şu an hissettiğin her şey normal."]],
-[/özl/,["özlemek çoğu zaman o insanla değil, o zamanla ilgilidir. alışkanlık da çok güçlü.","özlediğinde yazmak istersen önce bana yaz, sonra karar ver."]],
+[/özl|uzak dur|mesaj atmak|yazmak istiyorum/,["özlemek çoğu zaman o insanla değil, o zamanla ilgilidir. alışkanlık da çok güçlü.","özlediğinde yazmak istersen önce bana yaz, sonra karar ver."]],
 [/barış|geri dön|tekrar/,["geri dönmek istemek çok insanca. ama kendine şunu sor: aynı şeyler yeniden olursa dayanabilir miyim?","acele etme. ilk haftalarda verdiğin karar çoğu zaman duygunun kararı oluyor."]],
 [/yalnız|kimse yok|tek başıma/,["yalnız hissetmek ayrılığın en sinsi yanı. ama bu his kalıcı değil.","bugün bir arkadaşına yaz. uzun konuşmak zorunda değil, “neredesin” yeter."]],
 [/unut|geçecek mi|ne zaman geçer/,["geçer. herkes için aynı sürede değil ama geçer. bugün en ağır gün gibi gelse bile bu doğru."]],
 [/nefret|öfke|sinir/,["öfke de yasın bir parçası. onu bastırma ama bir kişiye zarar verecek bir şeye dönüşmesin."]]]),
-iş:F(/işten (çıkar|kov|ayrıl)|işsiz|patron|iş görüşme|mülakat|işim|\bzam\b|mobbing/,
+iş:F(/işten (çıkar|çıkt|kov|ayrıl)|işimi kaybettim|işsiz|patron|iş görüşme|mülakat|işim|\bzam\b|mobbing/,
 ["işle ilgili şeyler insanı gerçekten yoruyor.","anlıyorum, iş hayatı insanın kendine bakışını da etkiliyor."],
 ["tam olarak ne oldu?","bu durum ne zamandır sürüyor?","en çok seni ne yoruyor?","başka bir seçeneğin var mı sence?"],
 ["bence önce kendini işinle özdeşleştirme. işte kötü gün geçirmek kötü bir insan olmak demek değil.","bence bir plan yap ama bugün değil, kafan sakinleşince."],
@@ -107,11 +107,11 @@ else if(hit)L.push(...hit[1],...(Math.random()<.5?[pu(f.ask)]:[]));
 else if(DISAG.test(s))L.push(pu(GP.dis));
 else if(NEG.test(s))L.push(pu(f.comf),pu(f.ask));
 else if(ctx.n%3===0)L.push(pu(f.adv));
-else L.push(pu(GP.refl).split('§').join(kw(s)||'bu'),pu(f.ask));
+else{const k=kw(s);L.push(k?pu(GP.refl).split('§').join(k):pu(GP.comf),pu(f.ask))}
 talk(L)}
 function deep(s){
 let t=null;for(const k in FLOW)if(FLOW[k].re.test(s)){t=k;break}
-const other=kbMatch(s)||/oyun|bilmece|şaka|fıkra|bakışalım|sırrını/.test(s)||(SM.some(x=>x[0].test(s))&&!NEG.test(s));
+const other=POS.test(s)||kbMatch(s)||/oyun|bilmece|şaka|fıkra|bakışalım|sırrını/.test(s)||(SM.some(x=>x[0].test(s))&&!NEG.test(s));
 if(!t&&ctx.t&&!other)t=ctx.t;
 if(t){if(t!==ctx.t){ctx.t=t;ctx.n=0}flow(t,s);return true}
 ctx.t=null;
@@ -123,12 +123,36 @@ if(POS.test(s)){talk([pu(GP.pos),pu(GP.askp)]);return true}
 if(NEG.test(s)){talk([pu(GP.neg),pu(GP.comf),pu(GP.askn)]);return true}
 return false}
 
+/* --- bağlam: son söylediğimi hatırla, kopuk cevap verme --- */
+let lastBot=[];const botHist=[];
+const _talk=talk;talk=function(L,m,n){lastBot=L.slice();botHist.push(...L);while(botHist.length>30)botHist.shift();return _talk.apply(this,arguments)};
+OP.short=["anladım.","tamam, buradayım.","peki, devam et."];
+OP.long=["hepsini okudum.","tamam, anlıyorum.","bunu yazman iyi oldu."];
+OP.d=OP.d.filter(x=>!/^(hm|hmm|peki\.)/.test(x));
+const SWEAR=/\bamk\b|\baq\b|siktir|\blan\b|\bmk\b/;
+const META_WHAT=/ne dedin|tekrar söyle|ne yazdın|ne diyorsun|ne diyon|ne demek istedin|sonra ne diyon/;
+const META_BAD=/ne alaka|alakasız|alakası yok|saçma|yanlış anladın|anlamadın|anlamıyorsun|dinlemiyorsun|bu mu akıllı|bu ne\b/;
+const META_MEM=/hatırlamıyor|aklında mı|unuttun|hatırlıyor musun/;
+const CANT=s=>/\b(?!tamam\b)\w{3,}(?:amam|emem)\b/.test(s)||/^(istemiyorum|bilmiyorum|bilmem|hatırlamıyorum|gerek yok|olmaz)\b/.test(s);
+const cut=(x,n)=>x.length>n?x.slice(0,n):x;
+function meta(s){
+if(s.length>=10&&!/\?$/.test(s)&&botHist.some(l=>l.includes(s))){talk(["evet, bunu ben söylemiştim.",pu(["ama yerinde bir cümle değildi, kabul.","sen ne düşünüyorsun bu konuda?"])]);return true}
+const prev=lastU.length>1?cut(lastU[lastU.length-2],60):'',b=([...lastBot].reverse().find(x=>x.length<=90)||cut(lastBot[lastBot.length-1]||'',90)).replace(/[“”]/g,'');
+if(META_BAD.test(s)){talk([pu(["haklısın, ipi kaçırdım.","pardon, alakasız bir şey söyledim.","tamam, yanlış anladım galiba.","haklısın, cevabım yan yola sapmış."]),prev?"sen “"+prev+"” demiştin. bunu bir daha kendi cümlenle anlatır mısın? bu sefer sadece sana odaklanıyorum.":"bir daha anlatır mısın? bu sefer dikkatle dinleyeceğim."]);return true}
+if(META_WHAT.test(s)){talk([b?"en son şunu demiştim: “"+b+"”":"henüz bir şey söylemedim ki.",pu(["senin aklına takılan neydi?","buna ne cevap verirdin?","bunu açık söyleyeyim: seni anlamak istiyorum."])]);return true}
+if(META_MEM.test(s)){talk(["bu sohbette yazdıklarını hatırlıyorum."+(prev?" en son “"+prev+"” demiştin.":""),"sayfayı kapatınca hepsini unutuyorum, sadece adını ve ziyaret sayını tarayıcında tutarım."]);return true}
+return false}
+
 const old=brain;
 brain=function(s,txt){
 if(CR.test(s))return old(s,txt);
 if(STOP.test(s)){pending=null;autoN=99;ctx.t=null;talk([pu(["tamam kanka, sustum.","tamam, sessizim.","peki, geri çekildim. istediğinde yaz.","anlaşıldı, ses yok."])]);return true}
 if(LATER.test(s)&&s.split(/\s+/).length<8){pending=null;autoN=99;talk([pu(["tamam, acelesi yok. istediğin zaman dön.","olur, bırakalım. hazır olunca konuşuruz.","peki. konu kapanmıyor, sadece bekliyor."])]);return true}
+if(meta(s))return true;
+if(!pending&&lastBot.length&&CANT(s)){talk([pu(["tamam, zorlamam. buradayım, sorun değil.","olur, hiç boşaltma. konuşmak zorunda değiliz.","anlaşıldı, o kısmı bırakalım."]),pu(["istersen küçük başlayalım: şu an tek kelimeyle ne hissediyorsun?","ya da başka bir şeyden konuşalım, sen seç.","acele yok, hazır olunca devam ederiz."])]);return true}
+if(SWEAR.test(s)&&!pending&&!ctx.t){ctx.t='öfke';ctx.n=1;talk(["sakin ol kanka, ben sadece bir dosyayım.","ama sinirli olduğun belli. ne oldu?"]);return true}
 if(pending)return old(s,txt);
 if(deep(s))return true;
 return old(s,txt)};
+window.FLOW=FLOW;window.GP=GP;
 })();
